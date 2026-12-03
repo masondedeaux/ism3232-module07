@@ -30,6 +30,29 @@ def test_seeding_twice_keeps_current_stock(db_file):
     assert database.find_card(db_file, "base set", "58")["stock"] == 1
 
 
+def test_set_card_stock_updates_selected_printing(db_file):
+    assert database.set_card_stock(db_file, "Base Set", "58", 8)
+    assert database.find_card(db_file, "Base Set", "58")["stock"] == 8
+
+
+def test_set_card_stock_leaves_other_printings_alone(db_file):
+    database.change(
+        db_file,
+        "INSERT INTO inventory (set_name, card_number, card_name, stock) "
+        "VALUES (?, ?, ?, ?)",
+        ("Test Set", "58", "Pikachu", 1),
+    )
+    others = [
+        row
+        for row in database.all_inventory(db_file)
+        if (row["set_name"], row["card_number"]) != ("Base Set", "58")
+    ]
+    database.set_card_stock(db_file, "Base Set", "58", 0)
+    assert len(others) == 5
+    for row in others:
+        assert database.find_card(db_file, row["set_name"], row["card_number"]) == row
+
+
 @pytest.mark.parametrize("order_id", ["P100", "P1001 SELECT", "P1001'"])
 def test_order_lookup_requires_exact_id(db_file, order_id):
     assert database.find_order(db_file, order_id) is None

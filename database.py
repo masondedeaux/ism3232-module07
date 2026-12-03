@@ -53,6 +53,25 @@ def card_catalog(db_file):
     return query_all(db_file, "SELECT DISTINCT card_name, set_name FROM inventory")
 
 
+def all_inventory(db_file):
+    """List individual printings and their stock for the staff form."""
+    return query_all(
+        db_file,
+        "SELECT set_name, card_number, card_name, stock FROM inventory "
+        "ORDER BY set_name, card_name, card_number",
+    )
+
+
+def set_card_stock(db_file, set_name, card_number, stock):
+    """Set the count for one printing. Return whether it exists."""
+    with closing(connect(db_file)) as conn, conn:
+        updated = conn.execute(
+            "UPDATE inventory SET stock = ? WHERE set_name = ? AND card_number = ?",
+            (stock, set_name, card_number),
+        )
+        return updated.rowcount == 1
+
+
 def find_order(db_file, order_id):
     return query_one(
         db_file, "SELECT * FROM pickup_orders WHERE order_id = ?", (order_id,)
