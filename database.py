@@ -63,6 +63,15 @@ def all_orders(db_file):
     return query_all(db_file, "SELECT * FROM pickup_orders ORDER BY order_id")
 
 
+def status_report(db_file):
+    """Count pickup orders in each status for the staff report."""
+    return query_all(
+        db_file,
+        "SELECT status, COUNT(*) AS orders FROM pickup_orders "
+        "GROUP BY status ORDER BY status",
+    )
+
+
 def add_change_request(db_file, order_id, new_date):
     try:
         valid_date = date.fromisoformat(new_date).isoformat() == new_date

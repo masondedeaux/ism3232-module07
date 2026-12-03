@@ -10,6 +10,14 @@ def db_file(tmp_path):
     return path
 
 
+def test_status_report_counts_pickup_orders(db_file):
+    assert database.status_report(db_file) == [
+        {"status": "picked_up", "orders": 1},
+        {"status": "preparing", "orders": 2},
+        {"status": "ready", "orders": 2},
+    ]
+
+
 def test_seeding_twice_keeps_current_stock(db_file):
     database.change(
         db_file,
